@@ -211,21 +211,21 @@ function fmul(a, b, s) {
   let x0;
   const a_len = a.length;
   const b_len = b.length;
-  for (let i2 = 0; i2 < s.length; i2++) {
-    s[i2] = 0;
+  for (let i = 0; i < s.length; i++) {
+    s[i] = 0;
   }
   const x22 = new Uint32Array(6);
   for (let j = 0; j < b_len; j += 2) {
     y0 = b[j];
     y1 = j + 1 === b_len ? 0 : b[j + 1];
-    for (let i2 = 0; i2 < a_len; i2 += 2) {
-      x0 = a[i2];
-      x1 = i2 + 1 === a_len ? 0 : a[i2 + 1];
+    for (let i = 0; i < a_len; i += 2) {
+      x0 = a[i];
+      x1 = i + 1 === a_len ? 0 : a[i + 1];
       mul_2x2(x1, x0, y1, y0, x22);
-      s[j + i2 + 0] ^= x22[0];
-      s[j + i2 + 1] ^= x22[1];
-      s[j + i2 + 2] ^= x22[2];
-      s[j + i2 + 3] ^= x22[3];
+      s[j + i + 0] ^= x22[0];
+      s[j + i + 1] ^= x22[1];
+      s[j + i + 2] ^= x22[2];
+      s[j + i + 3] ^= x22[3];
     }
   }
 }
@@ -351,11 +351,11 @@ function finv_fast(a, p, ret) {
 function finv_fermat(m, a, p, ret) {
   const len = a.length * 2;
   let x = new Uint32Array(len);
-  for (let i2 = 0; i2 < len; i2++) {
-    x[i2] = a[i2];
+  for (let i = 0; i < len; i++) {
+    x[i] = a[i];
   }
   let temp = new Uint32Array(len);
-  for (let i2 = 0; i2 < m - 2; i2++) {
+  for (let i = 0; i < m - 2; i++) {
     fmul(x, x, temp);
     fmod(temp, p, x);
     fmul(x, a, temp);
@@ -363,8 +363,8 @@ function finv_fermat(m, a, p, ret) {
   }
   fmul(x, x, temp);
   fmod(temp, p, x);
-  for (let i2 = 0; i2 < len; i2++) {
-    ret[i2] = x[i2];
+  for (let i = 0; i < len; i++) {
+    ret[i] = x[i];
   }
 }
 
@@ -389,9 +389,9 @@ var Field = class _Field {
   }
   toString(raw) {
     let txt = "", chr, skip = true, _bytes = this.bytes;
-    for (let i2 = _bytes.length - 1; i2 >= 0; i2--) {
-      chr = _bytes[i2].toString(16);
-      if (skip && _bytes[i2] == 0) {
+    for (let i = _bytes.length - 1; i >= 0; i--) {
+      chr = _bytes[i].toString(16);
+      if (skip && _bytes[i] == 0) {
         continue;
       }
       while (chr.length < 8 && skip === false) chr = "0" + chr;
@@ -417,12 +417,12 @@ var Field = class _Field {
     return new _Field(rbuf, void 0, this.curve);
   }
   addM(that, _from) {
-    let that_b = that.bytes, that_len = that_b.length, this_b = _from || this.bytes, to_b = this.bytes, iter_len = Math.max((to_b || _from).length, that_len), i2;
+    let that_b = that.bytes, that_len = that_b.length, this_b = _from || this.bytes, to_b = this.bytes, iter_len = Math.max((to_b || _from).length, that_len), i;
     if (to_b.length < that_len) {
       to_b = new Uint32Array(this.mod_words);
     }
-    for (i2 = 0; i2 < iter_len; i2++) {
-      to_b[i2] = this_b[i2] ^ (that_b[i2] || 0);
+    for (i = 0; i < iter_len; i++) {
+      to_b[i] = this_b[i] ^ (that_b[i] || 0);
     }
     this.bytes = to_b;
     this.length = to_b.length;
@@ -461,9 +461,9 @@ var Field = class _Field {
     if (olen < blen) {
       return false;
     }
-    for (let i2 = blen - 1; i2 >= 0; i2--) {
-      if (bb[i2] < ob[i2]) return true;
-      if (bb[i2] > ob[i2]) return false;
+    for (let i = blen - 1; i >= 0; i--) {
+      if (bb[i] < ob[i]) return true;
+      if (bb[i] > ob[i]) return false;
     }
     return false;
   }
@@ -690,16 +690,16 @@ function compactNaf(k) {
   var naf = new Int32Array(bits >> 1);
   var diff = _3k.xor(k);
   var highBit = bits - 1, length = 0, zeroes = 0;
-  var i2, digit;
-  for (i2 = 1; i2 < highBit; ++i2) {
-    if (!diff.testBit(i2)) {
+  var i, digit;
+  for (i = 1; i < highBit; ++i) {
+    if (!diff.testBit(i)) {
       ++zeroes;
       continue;
     }
-    digit = k.testBit(i2) ? -1 : 1;
+    digit = k.testBit(i) ? -1 : 1;
     naf[length++] = digit << 16 | zeroes;
     zeroes = 1;
-    ++i2;
+    ++i;
   }
   naf[length++] = 1 << 16 | zeroes;
   if (naf.length > length) {
@@ -708,13 +708,13 @@ function compactNaf(k) {
   return naf;
 }
 function _getWindowSize(bits, cutoffs) {
-  var i2, cuts = cutoffs.length;
-  for (i2 = 0; i2 < cuts; ++i2) {
-    if (bits < cutoffs[i2]) {
+  var i, cuts = cutoffs.length;
+  for (i = 0; i < cuts; ++i) {
+    if (bits < cutoffs[i]) {
       break;
     }
   }
-  return i2 + 2;
+  return i + 2;
 }
 function getWindowSize(bits) {
   return _getWindowSize(bits, DEFAULT_CUTOFFS);
@@ -981,7 +981,7 @@ bitLengths = new Uint8Array([
   8
 ]);
 var precomp = function(point, width) {
-  var i2, len_off, len, ret, rpos, rneg, twice;
+  var i, len_off, len, ret, rpos, rneg, twice;
   len_off = width - 2;
   if (len_off < 0) {
     len_off = 0;
@@ -989,7 +989,7 @@ var precomp = function(point, width) {
   len = 1 << len_off;
   rpos = point._precomp.pos;
   rneg = point._precomp.neg;
-  i2 = rpos.length;
+  i = rpos.length;
   if (!rneg[0]) {
     rneg[0] = point.negate();
   }
@@ -1000,9 +1000,9 @@ var precomp = function(point, width) {
     };
   }
   twice = point._twice || (point._twice = point.twice());
-  for (; i2 < len; i2++) {
-    rpos[i2] = twice.add(rpos[i2 - 1]);
-    rneg[i2] = rpos[i2].negate();
+  for (; i < len; i++) {
+    rpos[i] = twice.add(rpos[i - 1]);
+    rneg[i] = rpos[i].negate();
   }
   return {
     pos: rpos,
@@ -1017,9 +1017,9 @@ var mulPos = function(point, big_k) {
   var pneg = precomps.neg;
   var wnaf = windowNaf(width, big_k);
   var R = point.Inf;
-  var i2 = wnaf.length;
-  if (i2 > 1) {
-    var wi = wnaf[--i2];
+  var i = wnaf.length;
+  if (i > 1) {
+    var wi = wnaf[--i];
     var digit = wi >> 16, zeroes = wi & 65535;
     var n = Math.abs(digit);
     var table = digit < 0 ? pneg : ppos;
@@ -1028,8 +1028,8 @@ var mulPos = function(point, big_k) {
       var scale = width - highest;
       var lowBits = n ^ 1 << highest - 1;
       var i1 = (1 << width - 1) - 1;
-      var i22 = (lowBits << scale) + 1;
-      R = table[i1 >>> 1].add(table[i22 >>> 1]);
+      var i2 = (lowBits << scale) + 1;
+      R = table[i1 >>> 1].add(table[i2 >>> 1]);
       zeroes -= scale;
     } else {
       R = table[n >>> 1];
@@ -1037,8 +1037,8 @@ var mulPos = function(point, big_k) {
     R = R.timesPow2(zeroes);
   }
   var wi, digit, n, table, r;
-  while (i2 > 0) {
-    wi = wnaf[--i2];
+  while (i > 0) {
+    wi = wnaf[--i];
     digit = wi >> 16, zeroes = wi & 65535;
     n = Math.abs(digit);
     table = digit < 0 ? pneg : ppos;
@@ -1059,15 +1059,15 @@ var import_asn16 = __toESM(require("asn1.js"), 1);
 
 // lib/util.js
 function add_zero(u8, reorder) {
-  let ret = [], i2;
+  let ret = [], i;
   if (u8.toBuffer !== void 0) {
     u8 = u8.toBuffer();
   }
   if (reorder !== true) {
     ret.push(0);
   }
-  for (i2 = 0; i2 < u8.length; i2++) {
-    ret.push(u8[i2]);
+  for (i = 0; i < u8.length; i++) {
+    ret.push(u8[i]);
   }
   if (reorder === true) {
     ret.push(0);
@@ -1076,7 +1076,7 @@ function add_zero(u8, reorder) {
   return ret;
 }
 function invert(u8) {
-  let cr, ret = [];
+  let cr, ret = [], i;
   for (i = u8.length - 1; i >= 0; i--) {
     cr = u8[i];
     cr = cr >> 7 | cr >> 5 & 2 | cr >> 3 & 4 | cr >> 1 & 8 | cr << 1 & 16 | cr << 3 & 32 | cr << 5 & 64 | cr << 7 & 128;
@@ -1131,11 +1131,11 @@ function maybeHex(inp, pad) {
 }
 
 // lib/rand.js
-var import_node_crypto = __toESM(require("node:crypto"), 1);
+var import_crypto = __toESM(require("crypto"), 1);
 function rand_default(xb) {
-  const ret = import_node_crypto.default.rng(xb.length);
-  for (let i2 = 0; i2 < xb.length; i2++) {
-    xb[i2] = ret[i2];
+  const ret = import_crypto.default.rng(xb.length);
+  for (let i = 0; i < xb.length; i++) {
+    xb[i] = ret[i];
   }
   return ret;
 }
@@ -1150,7 +1150,7 @@ var B64_URL = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_=
 var B64_TEST = /[^A-Za-z0-9\+\/\=]/g;
 var B64_REPLACE = /[^A-Za-z0-9\+\/]/g;
 var b64_encode = function(numbrs, line, safe, pad) {
-  var table, ret = [], b1, b2, b3, e1, e2, e3, e4, i2 = 0;
+  var table, ret = [], b1, b2, b3, e1, e2, e3, e4, i = 0;
   if (typeof line === "object") {
     safe = line.safe;
     pad = line.pad;
@@ -1161,13 +1161,13 @@ var b64_encode = function(numbrs, line, safe, pad) {
   } else {
     table = B64;
   }
-  while (i2 < numbrs.length) {
-    if (i2 > 0 && line !== void 0 && i2 % line === 0) {
+  while (i < numbrs.length) {
+    if (i > 0 && line !== void 0 && i % line === 0) {
       ret.push("\n");
     }
-    b1 = numbrs[i2++];
-    b2 = numbrs[i2++];
-    b3 = numbrs[i2++];
+    b1 = numbrs[i++];
+    b2 = numbrs[i++];
+    b3 = numbrs[i++];
     e1 = b1 >> 2;
     e2 = (b1 & 3) << 4 | b2 >> 4;
     e3 = (b2 & 15) << 2 | b3 >> 6;
@@ -1177,17 +1177,17 @@ var b64_encode = function(numbrs, line, safe, pad) {
     if (b2 !== void 0) ret.push(table.charAt(e3));
     if (b3 !== void 0) ret.push(table.charAt(e4));
   }
-  i2 = numbrs.length % 3;
-  if (pad && i2 === 2) {
+  i = numbrs.length % 3;
+  if (pad && i === 2) {
     ret.push("=");
   }
-  if (pad && i2 === 1) {
+  if (pad && i === 1) {
     ret.push("==");
   }
   return ret.join("");
 };
 var b64_decode = function(input) {
-  var output, output_len, chr1, chr2, chr3, enc1, enc2, enc3, enc4, i2 = 0, o = 0;
+  var output, output_len, chr1, chr2, chr3, enc1, enc2, enc3, enc4, i = 0, o = 0;
   if (B64_TEST.exec(input)) {
     throw new Error("invalid b64 input");
   }
@@ -1195,17 +1195,17 @@ var b64_decode = function(input) {
   output_len = Math.floor(input.length * 3 / 4);
   output = import_buffer2.Buffer.alloc(output_len);
   do {
-    enc1 = B64.indexOf(input.charAt(i2++));
-    enc2 = B64.indexOf(input.charAt(i2++));
-    enc3 = B64.indexOf(input.charAt(i2++));
-    enc4 = B64.indexOf(input.charAt(i2++));
+    enc1 = B64.indexOf(input.charAt(i++));
+    enc2 = B64.indexOf(input.charAt(i++));
+    enc3 = B64.indexOf(input.charAt(i++));
+    enc4 = B64.indexOf(input.charAt(i++));
     chr1 = enc1 << 2 | enc2 >> 4;
     chr2 = (enc2 & 15) << 4 | enc3 >> 2;
     chr3 = (enc3 & 3) << 6 | enc4;
     output[o++] = chr1;
     output[o++] = chr2;
     output[o++] = chr3;
-  } while (i2 < input.length);
+  } while (i < input.length);
   return output;
 };
 
@@ -1308,10 +1308,26 @@ var CRLReason = import_asn1.default.define("CRLReason", function() {
 var ALGORITHMS_IDS = {
   "1 2 804 2 1 1 1 1 2 1": "Gost34311",
   "1 2 804 2 1 1 1 1 1 1 3": "Gost28147-cfb",
+  // DSTU 7564:2014 (Kupyna). The bare OID and the -256/-384/-512 variants are
+  // distinct identifiers; the mac-* entries are the KMAC mode used as the
+  // PBKDF2 PRF in Kupyna key containers.
+  "1 2 804 2 1 1 1 1 2 2": "Dstu7564",
+  "1 2 804 2 1 1 1 1 2 2 1": "Dstu7564-256",
+  "1 2 804 2 1 1 1 1 2 2 2": "Dstu7564-384",
+  "1 2 804 2 1 1 1 1 2 2 3": "Dstu7564-512",
+  "1 2 804 2 1 1 1 1 2 2 4": "Dstu7564mac-256",
+  "1 2 804 2 1 1 1 1 2 2 5": "Dstu7564mac-384",
+  "1 2 804 2 1 1 1 1 2 2 6": "Dstu7564mac-512",
+  // DSTU 7624:2014 (Kalyna) in CBC mode, indexed by block size.
+  "1 2 804 2 1 1 1 1 1 3 5 1": "Dstu7624cbc-128",
+  "1 2 804 2 1 1 1 1 1 3 5 2": "Dstu7624cbc-256",
+  "1 2 804 2 1 1 1 1 1 3 5 3": "Dstu7624cbc-512",
   "1 2 804 2 1 1 1 1 3 4": "dhSinglePass-cofactorDH-gost34311kdf",
   "1 2 804 2 1 1 1 1 1 1 5": "Gost28147-cfb-wrap",
   "1 2 804 2 1 1 1 1 1 2": "Gost34311-hmac",
   "1 2 804 2 1 1 1 1 3 1 1": "Dstu4145le",
+  // DSTU 4145 with Kupyna as the message hash (the "KU" curve family).
+  "1 2 804 2 1 1 1 1 3 6 1 1": "Dstu4145leWithDstu7564",
   "1 2 840 10045 2 1": "ECDSA",
   "1 2 840 10045 4 3 2": "ECDSA-SHA256"
 };
@@ -1590,6 +1606,12 @@ var GOST28147Parameters = import_asn12.default.define("GOST28147Parameters", fun
     this.key("dke").optional().octstr()
   );
 });
+var DSTU7624CBCParameters = import_asn12.default.define(
+  "DSTU7624CBCParameters",
+  function() {
+    this.seq().obj(this.key("iv").octstr());
+  }
+);
 var ContentEncryptionAlgorithmIdentifier = import_asn12.default.define(
   "ContentEncryptionAlgorithmIdentifier",
   function() {
@@ -1776,7 +1798,8 @@ ContentInfo.contentModel = {
   data: Data
 };
 ContentInfo.algoModel = {
-  "Gost28147-cfb": GOST28147Parameters
+  "Gost28147-cfb": GOST28147Parameters,
+  "Dstu7624cbc-256": DSTU7624CBCParameters
 };
 ContentInfo.algoModel.IDS = Object.assign({}, ALGORITHMS_IDS);
 var WrapAlgo = import_asn12.default.define("WrapAlgo", function() {
@@ -1811,6 +1834,8 @@ var DEFAULT_SBOX_COMPRESSED = packSbox(defaultSbox);
 var import_asn13 = __toESM(require("asn1.js"), 1);
 var CipherParams = ContentEncryptionAlgorithmIdentifier;
 var ContentInfo2 = ContentInfo;
+var MAX_PBES2_SALT_LENGTH = 1024;
+var MAX_KDF_ITERATIONS = 1e5;
 var OID = {
   "1 2 840 113549 1 5 13": "PBES2",
   "1 2 840 113549 1 5 12": "PBKDF2"
@@ -1850,8 +1875,27 @@ var pbes2_parse = function(data) {
   const obj = PBES2.decode(data, "der");
   return [pbes2_parse_asn1(obj)];
 };
+var PBES2_PROFILES = {
+  "Gost34311-hmac": {
+    algorithm: "Gost28147-cfb",
+    ivLength: 8,
+    readParams(params) {
+      if (params.dke.length !== 64) {
+        throw new Error("S-BOX len: " + params.dke.length);
+      }
+      return { iv: params.iv, sbox: params.dke };
+    }
+  },
+  "Dstu7564mac-256": {
+    algorithm: "Dstu7624cbc-256",
+    ivLength: 32,
+    readParams(params) {
+      return { iv: params.iv };
+    }
+  }
+};
 var pbes2_parse_asn1 = function(asn116) {
-  var kdf, enc, params, iv, sbox, salt, iter;
+  let kdf, enc, params, salt, iter;
   if (asn116.contentEncryptionAlgorithm.algorithm !== "PBES2") {
     throw new Error(asn116.contentEncryptionAlgorithm.algorithm);
   }
@@ -1862,36 +1906,59 @@ var pbes2_parse_asn1 = function(asn116) {
   if (kdf.id !== "PBKDF2") {
     throw new Error(kdf.id);
   }
-  if (kdf.params.hash.algorithm !== "Gost34311-hmac") {
+  salt = kdf.params.salt;
+  iter = kdf.params.cycles;
+  if (salt.length === 0 || salt.length > MAX_PBES2_SALT_LENGTH) {
+    throw new Error("Invalid PBES2 salt length " + salt.length);
+  }
+  iter = iter.toNumber();
+  if (!Number.isSafeInteger(iter) || iter < 1 || iter > MAX_KDF_ITERATIONS) {
+    throw new Error("Invalid PBES2 iteration count");
+  }
+  if (kdf.params.keyLength && kdf.params.keyLength.toNumber() !== 32) {
+    throw new Error("Unsupported PBES2 key length");
+  }
+  if (kdf.params.hash.parameters && kdf.params.hash.parameters.type !== "null_") {
+    throw new Error("Unsupported PBES2 KDF parameters");
+  }
+  const profile = PBES2_PROFILES[kdf.params.hash.algorithm];
+  if (!profile) {
     throw new Error("Unknown cipher " + kdf.params.hash.algorithm);
   }
   enc = asn116.contentEncryptionAlgorithm.parameters.value.encryptionScheme;
-  if (enc.algorithm !== "Gost28147-cfb") {
-    throw new Error(enc.algorithm);
+  if (enc.algorithm !== profile.algorithm) {
+    throw new Error(
+      "Cipher " + enc.algorithm + " does not match KDF " + kdf.params.hash.algorithm
+    );
   }
   params = enc.parameters.value;
   if (params === null) {
     throw new Error("Encryption params not passed");
   }
-  iv = params.iv;
-  sbox = params.dke;
-  salt = kdf.params.salt;
-  iter = kdf.params.cycles;
-  if (iv.length !== 8 || sbox.length !== 64 || salt.length !== 32) {
-    throw new Error(
-      "IV len: " + iv.length + ", S-BOX len: " + sbox.length + ", SALT len: " + salt.length
-    );
+  if (params.iv.length !== profile.ivLength) {
+    throw new Error("IV len: " + params.iv.length);
   }
+  if (enc.algorithm === "Dstu7624cbc-256" && (asn116.encryptedContent.length === 0 || asn116.encryptedContent.length % 32 !== 0)) {
+    throw new Error("Invalid Dstu7624cbc-256 parameters");
+  }
+  const { iv, sbox } = profile.readParams(params);
   return {
     format: "PBES2",
     iv,
     sbox,
     salt,
-    iters: iter.toNumber(),
-    body: asn116.encryptedContent
+    iters: iter,
+    body: asn116.encryptedContent,
+    // The consumers (custom algo.storeload implementations) dispatch on these
+    // two names, so surface the actual algorithms instead of assuming GOST.
+    kdf: kdf.params.hash.algorithm,
+    enc: enc.algorithm
   };
 };
 var pbes2_serialize = function(store) {
+  if (store.kdf && store.kdf !== "Gost34311-hmac" || store.enc && store.enc !== "Gost28147-cfb") {
+    throw new Error("PBES2 serialization supports only the legacy GOST profile");
+  }
   return PBES2.encode(
     {
       contentEncryptionAlgorithm: {
@@ -1942,6 +2009,13 @@ var OID2 = {
   "1 2 840 113549 1 12 10 1 3": "pkcs-12-certBag",
   "1 2 840 113549 1 12 10 1 5": "secretBag"
 };
+var MAX_PFX_PROTECTED_STORES = 16;
+var MAX_PFX_TOTAL_KDF_ITERATIONS = 3e5;
+function pfxError(message) {
+  const error = new Error(message);
+  error.name = "PFXError";
+  return error;
+}
 var CertBag = import_asn14.default.define("CertBag", function() {
   this.seq().obj(
     this.key("id").objid({
@@ -1967,7 +2041,7 @@ var SafeBag = import_asn14.default.define("SafeContents", function() {
     this.key("bagId").objid(OID2),
     this.key("bagValue").explicit(0).use(function(ob) {
       if (!BagModels[ob.bagId]) {
-        throw new Error("Unknown bag id", ob.bagId);
+        throw pfxError("Unknown PFX bag id " + ob.bagId);
       }
       return BagModels[ob.bagId];
     }),
@@ -1980,29 +2054,111 @@ var SafeContents = import_asn14.default.define("SafeContents", function() {
 var Bags = import_asn14.default.define("ContentInfo", function() {
   this.seqof(ContentInfo);
 });
-function pfx_parse_helper(data, offset) {
-  const messages = Bags.decode(data.slice(offset), "der");
-  return messages.filter(
-    (msg) => msg.contentType === "data" || msg.contentType === "encryptedData"
-  ).map((msg) => {
+var DigestInfo = import_asn14.default.define("DigestInfo", function() {
+  this.seq().obj(
+    this.key("digestAlgorithm").seq().obj(
+      this.key("algorithm").objid({
+        "1 2 804 2 1 1 1 1 2 2 1": "Dstu7564-256",
+        "1 2 804 2 1 1 1 1 2 1": "Gost34311"
+      }),
+      this.key("parameters").optional().any()
+    ),
+    this.key("digest").octstr()
+  );
+});
+var MacData = import_asn14.default.define("MacData", function() {
+  this.seq().obj(
+    this.key("mac").use(DigestInfo),
+    this.key("macSalt").octstr(),
+    this.key("iterations").optional().int()
+  );
+});
+var PFX = import_asn14.default.define("PFX", function() {
+  this.seq().obj(
+    this.key("version").int(),
+    this.key("authSafe").use(ContentInfo),
+    this.key("macData").optional().use(MacData)
+  );
+});
+function pfx_parse(data) {
+  const pfx = PFX.decode(data, "der");
+  if (pfx.version.toNumber() !== 3) {
+    throw pfxError("Unsupported PFX version");
+  }
+  if (pfx.authSafe.contentType !== "data" || !pfx.authSafe.content) {
+    throw pfxError("Unsupported PFX authSafe content");
+  }
+  const messages = Bags.decode(pfx.authSafe.content, "der");
+  const stores = [];
+  const ignoredBags = [];
+  messages.forEach((msg) => {
     if (msg.contentType === "encryptedData") {
-      return pbes_default.obj_parse(msg.content.encryptedContentInfo);
+      stores.push(pbes2_parse_asn1(msg.content.encryptedContentInfo));
+      return;
+    }
+    if (msg.contentType !== "data") {
+      throw pfxError("Unsupported PFX authenticated-safe content");
     }
     const bags = SafeContents.decode(msg.content, "der");
-    return bags.filter((bag) => bag.bagId === "pkcs-12-pkcs-8ShroudedKeyBag").map((bag) => pbes_default.obj_parse(bag.bagValue));
-  }).reduce((acc, keys) => acc.concat(keys), []);
-}
-function pfx_parse(data) {
-  const known_offsets = [30, 34];
-  let pos = 0;
-  while (known_offsets.length) {
-    pos = known_offsets.pop();
-    try {
-      return pfx_parse_helper(data, pos);
-    } catch (e) {
-      continue;
-    }
+    bags.forEach((bag) => {
+      if (bag.bagId === "pkcs-12-pkcs-8ShroudedKeyBag") {
+        stores.push(pbes2_parse_asn1(bag.bagValue));
+      } else if (bag.bagId !== "pkcs-12-certBag") {
+        ignoredBags.push(bag.bagId);
+      }
+    });
+  });
+  if (stores.length === 0) {
+    throw pfxError("PFX contains no supported protected key stores");
   }
+  const strictProfile = stores.some(
+    (store) => store.kdf === "Dstu7564mac-256" && store.enc === "Dstu7624cbc-256"
+  );
+  if (strictProfile && ignoredBags.length > 0) {
+    throw pfxError("Unsupported key-bag content in Kupyna/Kalyna PFX");
+  }
+  if (strictProfile && !pfx.macData) {
+    throw pfxError(
+      "Authenticated MacData is required for Kupyna/Kalyna PFX"
+    );
+  }
+  if (pfx.macData) {
+    const iterations = pfx.macData.iterations ? pfx.macData.iterations.toNumber() : 1;
+    if (!Number.isSafeInteger(iterations) || iterations < 1 || iterations > MAX_KDF_ITERATIONS) {
+      throw pfxError("Invalid PFX MAC iteration count");
+    }
+    const pfxMac = {
+      algorithm: pfx.macData.mac.digestAlgorithm.algorithm,
+      salt: pfx.macData.macSalt,
+      iters: iterations,
+      digest: pfx.macData.mac.digest,
+      authenticatedSafe: pfx.authSafe.content
+    };
+    if (strictProfile && (pfxMac.algorithm !== "Dstu7564-256" && pfxMac.algorithm !== "Gost34311" || pfxMac.salt.length === 0 || pfxMac.salt.length > MAX_PBES2_SALT_LENGTH || pfxMac.digest.length !== 32)) {
+      throw pfxError("Invalid Kupyna/Kalyna PFX MacData");
+    }
+    if (strictProfile) {
+      if (stores.length > MAX_PFX_PROTECTED_STORES) {
+        throw pfxError("Too many protected stores in Kupyna/Kalyna PFX");
+      }
+      const totalIterations = stores.reduce(
+        (sum, store) => sum + store.iters,
+        pfxMac.iters
+      );
+      if (totalIterations > MAX_PFX_TOTAL_KDF_ITERATIONS) {
+        throw pfxError("Kupyna/Kalyna PFX exceeds total KDF work limit");
+      }
+    }
+    stores.forEach((store) => {
+      store.container = "PFX";
+      store.pfxMac = pfxMac;
+    });
+  } else {
+    stores.forEach((store) => {
+      store.container = "PFX";
+    });
+  }
+  return stores;
 }
 function certbags_from_asn1(data) {
   const bags = SafeContents.decode(data, "der");
@@ -2066,7 +2222,20 @@ var CURVES = {
   "1 2 804 2 1 1 1 1 3 1 1 2 7": "DSTU_PB_307",
   "1 2 804 2 1 1 1 1 3 1 1 2 8": "DSTU_PB_367",
   "1 2 804 2 1 1 1 1 3 1 1 2 9": "DSTU_PB_431",
-  "1 2 840 10045 3 1 7": "secp256r1"
+  "1 2 840 10045 3 1 7": "secp256r1",
+  // DSTU 4145 over Kupyna: the same ten curves under the Kupyna arc.  These
+  // names must resolve through standard.js; see the note there about the
+  // curves whose parameters are not bundled.
+  "1 2 804 2 1 1 1 1 3 6 1 1 2 0": "DSTU_PB_163_KU",
+  "1 2 804 2 1 1 1 1 3 6 1 1 2 1": "DSTU_PB_167_KU",
+  "1 2 804 2 1 1 1 1 3 6 1 1 2 2": "DSTU_PB_173_KU",
+  "1 2 804 2 1 1 1 1 3 6 1 1 2 3": "DSTU_PB_179_KU",
+  "1 2 804 2 1 1 1 1 3 6 1 1 2 4": "DSTU_PB_191_KU",
+  "1 2 804 2 1 1 1 1 3 6 1 1 2 5": "DSTU_PB_233_KU",
+  "1 2 804 2 1 1 1 1 3 6 1 1 2 6": "DSTU_PB_257_KU",
+  "1 2 804 2 1 1 1 1 3 6 1 1 2 7": "DSTU_PB_307_KU",
+  "1 2 804 2 1 1 1 1 3 6 1 1 2 8": "DSTU_PB_367_KU",
+  "1 2 804 2 1 1 1 1 3 6 1 1 2 9": "DSTU_PB_431_KU"
 };
 var Curve = import_asn15.default.define("Curve", function() {
   this.choice({
@@ -2202,8 +2371,8 @@ var Pub = class _Pub {
     const buf = this.compress();
     const cut = buf.length - Math.ceil(this.curve.m / 8);
     const inverse = import_buffer5.Buffer.alloc(buf.length + 2 - cut);
-    for (let i2 = 2; i2 < inverse.length; i2++) {
-      inverse[i2] = buf[buf.length + 1 - i2];
+    for (let i = 2; i < inverse.length; i++) {
+      inverse[i] = buf[buf.length + 1 - i];
     }
     inverse[0] = 4;
     inverse[1] = buf.length - cut;
@@ -2291,8 +2460,8 @@ function detect_format(inp) {
 function attr_parse(attr) {
   const ahash = {};
   let aob, priv1_d, dstu, curve;
-  for (let i2 = 0; i2 < attr.length; i2++) {
-    aob = attr[i2];
+  for (let i = 0; i < attr.length; i++) {
+    aob = attr[i];
     if (aob.id !== void 0) {
       ahash[aob.id] = aob.value[0].value;
     }
@@ -2429,7 +2598,7 @@ var Priv = class {
     return algo.decrypt(data, cek, param.iv);
   }
   encrypt(data, cert, algo) {
-    const crypto2 = global.crypto;
+    const crypto2 = globalThis.crypto;
     const cek = rand_default(import_buffer6.Buffer.alloc(32));
     const ukm = rand_default(import_buffer6.Buffer.alloc(64));
     const iv = rand_default(import_buffer6.Buffer.alloc(8));
@@ -2551,11 +2720,22 @@ var Priv = class {
     data = maybe_pem(data);
     if (password) {
       stores = parseWithFn(data, [pbes2_parse, pfx_parse, enc_parse_many]);
-      data = stores.map((part) => algo.storeload(part, password));
+      data = algo.storeloadall ? algo.storeloadall(stores, password) : stores.map((part) => algo.storeload(part, password));
     } else {
       data = [data];
     }
-    return merge_stores(data.map(guessStore));
+    const parsedStores = data.map(guessStore);
+    if (stores) {
+      parsedStores.forEach((store, index) => {
+        if (store.keys && stores[index].kdf === "Dstu7564mac-256" && stores[index].enc === "Dstu7624cbc-256") {
+          store.keys.forEach((key) => Object.defineProperty(key, "signAlgorithm", {
+            value: "Dstu4145le-Dstu7564-256",
+            configurable: true
+          }));
+        }
+      });
+    }
+    return merge_stores(parsedStores);
   }
   static sign_serialise(data, fmt) {
     return sign_serialise(data, fmt);
@@ -2579,16 +2759,25 @@ function parseWithFn(data, parserFns) {
       const ret = parserFns[idx](data);
       if (ret) return ret;
     } catch (e) {
+      if (e.name === "PFXError") throw e;
     }
   }
   throw new Error("Cant parse store with either PBES2 or proprietaty format");
 }
 function guessStore(data) {
+  let privErr;
   try {
     return Priv.from_asn1(data, true);
   } catch (e) {
+    privErr = e;
   }
-  return { format: "certbags", certs: certbags_from_asn1(data) };
+  try {
+    return { format: "certbags", certs: certbags_from_asn1(data) };
+  } catch (certErr) {
+    throw new Error(
+      `Cant parse store as private key (${privErr.message}) or as cert store (${certErr.message})`
+    );
+  }
 }
 var Priv_default = Priv;
 
@@ -2596,8 +2785,11 @@ var Priv_default = Priv;
 var standard_exports = {};
 __export(standard_exports, {
   DSTU_PB_191: () => DSTU_PB_191,
+  DSTU_PB_191_KU: () => DSTU_PB_191_KU,
   DSTU_PB_257: () => DSTU_PB_257,
+  DSTU_PB_257_KU: () => DSTU_PB_257_KU,
   DSTU_PB_431: () => DSTU_PB_431,
+  DSTU_PB_431_KU: () => DSTU_PB_431_KU,
   cache: () => cache
 });
 var DSTU_PB_257 = {
@@ -2637,6 +2829,9 @@ var DSTU_PB_431 = {
   ks: [1, 3, 5]
 };
 var cache = {};
+var DSTU_PB_191_KU = DSTU_PB_191;
+var DSTU_PB_257_KU = DSTU_PB_257;
+var DSTU_PB_431_KU = DSTU_PB_431;
 
 // lib/point.js
 var Point = class _Point {
@@ -2856,8 +3051,8 @@ var Curve2 = class _Curve {
   comp_modulus(m, ks) {
     let modulus = this.one;
     modulus = modulus.setBit(m);
-    for (let i2 = 0; i2 < ks.length; i2 += 1) {
-      modulus = modulus.setBit(ks[i2]);
+    for (let i = 0; i < ks.length; i += 1) {
+      modulus = modulus.setBit(ks[i]);
     }
     return modulus;
   }
@@ -2960,7 +3155,7 @@ var Curve2 = class _Curve {
     const words = Math.ceil(bits / 8);
     let ret;
     do {
-      let rand8 = new global.Uint8Array(words);
+      let rand8 = new globalThis.Uint8Array(words);
       rand8 = rand_default(rand8);
       ret = new field_default(rand8, "buf8", this);
     } while (this.order.less(ret));
@@ -2981,8 +3176,8 @@ var Curve2 = class _Curve {
   }
   equals(other) {
     const for_check = ["a", "b", "order", "modulus"];
-    for (let i2 = 0; i2 < for_check.length; i2 += 1) {
-      const attr = for_check[i2];
+    for (let i = 0; i < for_check.length; i += 1) {
+      const attr = for_check[i];
       if (!this[attr].equals(other[attr])) {
         return false;
       }
@@ -3025,14 +3220,14 @@ var Curve2 = class _Curve {
     };
   }
   calc_modulus() {
-    const ret = new global.Uint32Array(this.mod_words);
+    const ret = new globalThis.Uint32Array(this.mod_words);
     ret[0] = 1;
     let word = Math.floor(this.m / 32);
     let bit = this.m % 32;
     ret[word] |= 1 << bit;
-    for (let i2 = 0; i2 < this.ks.length; i2 += 1) {
-      word = Math.floor(this.ks[i2] / 32);
-      bit = this.ks[i2] % 32;
+    for (let i = 0; i < this.ks.length; i += 1) {
+      word = Math.floor(this.ks[i] / 32);
+      bit = this.ks[i] % 32;
       ret[word] |= 1 << bit;
     }
     return ret;
@@ -3154,8 +3349,8 @@ function parse_aia(data) {
 function parse_ipn(data) {
   const ret = {};
   const asn_ib = IPN.decode(data, "der");
-  for (let i2 = 0; i2 < asn_ib.length; i2 += 1) {
-    const part = asn_ib[i2];
+  for (let i = 0; i < asn_ib.length; i += 1) {
+    const part = asn_ib[i];
     ret[part.id] = String.fromCharCode.apply(null, part.val[0]);
   }
   return ret;
@@ -3183,9 +3378,9 @@ function parse_ext(asn_ob) {
 }
 function parse_dn(asn_ob) {
   const ret = {};
-  for (let i2 = 0; i2 < asn_ob.length; i2 += 1) {
-    for (let j = 0; j < asn_ob[i2].length; j += 1) {
-      const part = asn_ob[i2][j];
+  for (let i = 0; i < asn_ob.length; i += 1) {
+    for (let j = 0; j < asn_ob[i].length; j += 1) {
+      const part = asn_ob[i][j];
       ret[part.type] = reprstr(part.value);
     }
   }
@@ -3351,11 +3546,11 @@ var Certificate2 = class _Certificate {
     )) && (usage ? this.canUseFor(usage) : true) && this.verifyTime(Number(time)) && this.verifySignature(issuer.pubkey_unpack(), hashes) && this.extension.authorityKeyIdentifier.equals(
       issuer.extension.subjectKeyIdentifier
     ) && this.extension.subjectKeyIdentifier.equals(
-      this.pubkey.keyid({ hash: hashes.Dstu4145le })
+      this.pubkey.keyid({ hash: hashes[this.signatureAlgorithm] })
     );
   }
   verifySelfSigned({ time, usage }, hashes) {
-    return usage ? this.canUseFor(usage) : this.verifyTime(time) && this.verifySignature(this.pubkey_unpack(), hashes) && this.pubkey.keyid({ hash: hashes.Dstu4145le }).equals(this.extension.subjectKeyIdentifier) && this.extension.authorityKeyIdentifier.equals(
+    return usage ? this.canUseFor(usage) : this.verifyTime(time) && this.verifySignature(this.pubkey_unpack(), hashes) && this.pubkey.keyid({ hash: hashes[this.signatureAlgorithm] }).equals(this.extension.subjectKeyIdentifier) && this.extension.authorityKeyIdentifier.equals(
       this.extension.subjectKeyIdentifier
     );
   }
@@ -3709,10 +3904,10 @@ var SigningCertificateV2 = import_asn112.default.define("SigningCertificateV2", 
     this.key("policies").optional().any()
   );
 });
-SigningCertificateV2.wrap = function(cert, hash) {
+SigningCertificateV2.wrap = function(cert, hash, hashName) {
   var idv2 = {
     hashAlgorithm: {
-      algorithm: "Gost34311"
+      algorithm: hashName || "Gost34311"
     },
     certHash: hash,
     issuerSerial: {
@@ -3760,26 +3955,26 @@ var Stream = {
     return this;
   }
 };
+var xorStr = [
+  232,
+  213,
+  1,
+  3,
+  195,
+  193,
+  131,
+  61,
+  183,
+  240,
+  65,
+  5,
+  7,
+  114,
+  16,
+  232
+];
 function getVersion(data, dataLen) {
   var bytes = [49, 50, 51, 52, 53, 54, 55, 56, 57, 48];
-  var xorStr2 = [
-    232,
-    213,
-    1,
-    3,
-    195,
-    193,
-    131,
-    61,
-    183,
-    240,
-    65,
-    5,
-    7,
-    114,
-    16,
-    232
-  ];
   var res = { newFormat: false, nVer: -1, bRand: 0 };
   if (dataLen < 77) {
     return res;
@@ -4222,7 +4417,7 @@ var RevocationRefs = import_asn114.default.define("CompleteRevocationRefs", func
 var OtherCertID = import_asn114.default.define("OtherCertID", function() {
   this.seq().obj(
     this.key("otherCertHash").use(OtherHashAlgAndValue),
-    this.key("issuerSerial").optional().use(IssuerAndSerialNumber)
+    this.key("issuerSerial").optional().use(IssuerSerial)
   );
 });
 var CompleteCertificateRefs = import_asn114.default.define(
@@ -4236,7 +4431,7 @@ var CompleteCertificateRefs = import_asn114.default.define(
 var OCSPError = class extends Error {
 };
 function encodeSpec(cert, serial, hashFn) {
-  return certSpec = {
+  return {
     hashAlgorithm: {
       algorithm: hashFn.algo || "Gost34311"
     },
@@ -4336,7 +4531,7 @@ var OcspResponse = class _OcspResponse {
     const responder = queryFn(responderID.value);
     const responderOk = responder.verify(
       { time: status.thisUpdate, usage: "ocspSigning" },
-      { Dstu4145le: ctx.hashFn },
+      ctx.hashes,
       ctx.lookupCA
     );
     if (!responderOk) {
@@ -4402,7 +4597,10 @@ var CertificateRef = class _CertificateRef {
         },
         hashValue: hashFn(cert.to_asn1())
       },
-      issuerSerial: cert.nameSerial()
+      issuerSerial: {
+        issuer: [{ type: "directoryName", value: cert.ob.tbsCertificate.issuer }],
+        serialNumber: cert.ob.tbsCertificate.serialNumber
+      }
     });
   }
   static toCades(list) {
@@ -4423,6 +4621,22 @@ function cmp(buf1, buf2) {
     xor |= buf1[idx] ^ buf2[idx];
   }
   return xor === 0;
+}
+var SIGNATURE_ALGOS = {
+  Gost34311: "Dstu4145le",
+  "Dstu7564-256": "Dstu4145leWithDstu7564",
+  "Dstu7564-384": "Dstu4145leWithDstu7564",
+  "Dstu7564-512": "Dstu4145leWithDstu7564"
+};
+function digestAlgorithmOf(info) {
+  const [digest] = info.digestAlgorithms;
+  if (!digest) {
+    throw new Error("SignedData carries no digest algorithm");
+  }
+  return digest.algorithm;
+}
+function hashFnOrNull(hashes, algorithm) {
+  return hashes[algorithm] || null;
 }
 var Attrs = class {
   constructor(list) {
@@ -4478,7 +4692,7 @@ var SignedAttrs = class extends Attrs {
   set signingCertificateV2(value) {
     this.setAttr(
       "signingCertificateV2",
-      SigningCertificateV2.wrap(value.cert.ob, value.hash)
+      SigningCertificateV2.wrap(value.cert.ob, value.hash, value.hashName)
     );
   }
   set contentType(value) {
@@ -4606,11 +4820,18 @@ var Message = class _Message {
     const digestB = ob.dataHash || ob.data && ob.hash(ob.data);
     let { signB } = ob;
     const { tspB, tspTokenB } = ob;
+    const hashAlgo = ob.hash.algo || "Gost34311";
+    const sigAlgo = SIGNATURE_ALGOS[hashAlgo];
+    if (!sigAlgo) {
+      throw new Error(
+        "No signature algorithm for digest algorithm " + hashAlgo
+      );
+    }
     const wrap = {
       contentType: ob.type,
       content: {
         version: 1,
-        digestAlgorithms: [{ algorithm: "Gost34311" }],
+        digestAlgorithms: [{ algorithm: hashAlgo }],
         contentInfo: ob.data ? { contentType: "data", content: ob.data } : { contentType: "data" },
         certificate: [ob.cert.ob],
         signerInfos: [
@@ -4620,8 +4841,8 @@ var Message = class _Message {
               type: "issuerAndSerialNumber",
               value: ob.cert.nameSerial()
             },
-            digestAlgorithm: { algorithm: "Gost34311" },
-            digestEncryptionAlgorithm: { algorithm: "Dstu4145le" },
+            digestAlgorithm: { algorithm: hashAlgo },
+            digestEncryptionAlgorithm: { algorithm: sigAlgo },
             encryptedDigest: signB
           }
         ]
@@ -4633,7 +4854,8 @@ var Message = class _Message {
     this.parseAttrs();
     this.pattrs.signingCertificateV2 = {
       cert: ob.cert,
-      hash: ob.hash(ob.cert.as_asn1())
+      hash: ob.hash(ob.cert.as_asn1()),
+      hashName: hashAlgo
     };
     this.pattrs.contentType = "data";
     this.pattrs.messageDigest = digestB;
@@ -4643,12 +4865,16 @@ var Message = class _Message {
     this.pattrs.signingTime = ob.signTime === void 0 ? new Date(Date.now()) : new Date(1e3 * ob.signTime);
     this.saveAttrs();
     if (!signB) {
-      this.addSignature(ob.hash, ob.signer);
+      this.addSignature({ [hashAlgo]: ob.hash }, ob.signer);
     }
     this.addSignatureToken(tspTokenB);
   }
-  addSignature(hash_f, signer) {
-    this.signature = signer.sign(this.mhash(hash_f), "le");
+  addSignature(hashes, signer) {
+    const hash = this.mhash(hashes);
+    if (!hash) {
+      throw new Error("No hash implementation for signing");
+    }
+    this.signature = signer.sign(hash, "le");
     this.saveAttrs();
   }
   addSignatureToken(tspTokenB) {
@@ -4708,14 +4934,16 @@ var Message = class _Message {
     }
     this.parseAttrs();
   }
-  mhash(hash_f) {
+  mhash(hashes) {
+    const algorithm = digestAlgorithmOf(this.info);
     let dataToSign;
     if (this.attrs) {
       dataToSign = Attributes.encode(this.attrs, "der");
     } else {
       dataToSign = this.info.contentInfo.content;
     }
-    return hash_f(dataToSign);
+    const hashFn = hashFnOrNull(hashes, algorithm);
+    return hashFn ? hashFn(dataToSign) : null;
   }
   parseAttrs() {
     this.pattrs = new SignedAttrs(this.attrs);
@@ -4727,17 +4955,17 @@ var Message = class _Message {
       this.info.signerInfos[0].unauthenticatedAttributes = this.puattrs.list;
     }
   }
-  verifyAttrs(hash_f, lookupCert, lookupCA, opts = {}) {
+  verifyAttrs(hashes, lookupCert, lookupCA, opts = {}) {
     if (!this.attrs) {
       return true;
     }
     let ok;
-    ok = this.verifyAttrDigest(this.pattrs.messageDigest, hash_f);
+    ok = this.verifyAttrDigest(this.pattrs.messageDigest, hashes);
     ok = ok && this.verifySigningTime(this.pattrs.signingTime, lookupCert);
     if (useContentTsp(opts.tsp)) {
       ok = ok && this.verifyTimestampToken(
         this.pattrs.contentTimeStamp,
-        hash_f,
+        hashes,
         lookupCert,
         lookupCA,
         "content"
@@ -4746,7 +4974,7 @@ var Message = class _Message {
     if (useSignatureTsp(opts.tsp)) {
       ok = ok && this.verifyTimestampToken(
         this.puattrs.timeStampToken,
-        hash_f,
+        hashes,
         lookupCert,
         lookupCA,
         "signature"
@@ -4754,13 +4982,16 @@ var Message = class _Message {
     }
     return ok;
   }
-  verifyAttrDigest(dgst, hash_f) {
+  verifyAttrDigest(dgst, hashes) {
     if (!dgst) {
       return false;
     }
     const dataToSign = this.info.contentInfo.content;
-    const hashbuf = hash_f(dataToSign);
-    return cmp(dgst, hashbuf);
+    const hashFn = hashFnOrNull(hashes, digestAlgorithmOf(this.info));
+    if (!hashFn) {
+      return false;
+    }
+    return cmp(dgst, hashFn(dataToSign));
   }
   verifySigningTime(time, lookupCert) {
     if (!time) {
@@ -4769,27 +5000,32 @@ var Message = class _Message {
     const x509 = this.signer(lookupCert);
     return time >= x509.valid.from && time <= x509.valid.to;
   }
-  verifyTimestampToken(msg, hash_f, lookupCert, lookupCA, imprintOf) {
+  verifyTimestampToken(msg, hashes, lookupCert, lookupCA, imprintOf) {
     if (!msg) {
       return true;
     }
-    const isSigned = msg.verify(hash_f, lookupCert, lookupCA);
+    const isSigned = msg.verify(hashes, lookupCert, lookupCA);
     if (!isSigned) {
       return false;
     }
     const token = rfc3161_tsp_default.TSTInfo.decode(msg.content, "der");
     const signerValid = msg.signer(lookupCert).verify(
       { time: token.genTime, usage: "timeStamping" },
-      { Dstu4145le: hash_f },
+      hashes,
       lookupCA
     );
     if (!signerValid) {
       return false;
     }
-    if (token.messageImprint.hashAlgorithm.algorithm !== "Gost34311") {
+    const imprintAlgo = token.messageImprint.hashAlgorithm.algorithm;
+    const imprintHashFn = hashes[imprintAlgo];
+    if (!imprintHashFn) {
       return false;
     }
-    return cmp(token.messageImprint.hashedMessage, hash_f(this[imprintOf]));
+    return cmp(
+      token.messageImprint.hashedMessage,
+      imprintHashFn(this[imprintOf])
+    );
   }
   get signature() {
     return this.info.signerInfos[0].encryptedDigest;
@@ -4853,9 +5089,12 @@ var Message = class _Message {
     }
     return ri.value.recipientEncryptedKeys[0].rid;
   }
-  verify(hash_f, lookupCert, lookupCA, opts = {}) {
-    const hash = this.mhash(hash_f);
-    if (!this.verifyAttrs(hash_f, lookupCert, lookupCA, opts)) {
+  verify(hashes, lookupCert, lookupCA, opts = {}) {
+    const hash = this.mhash(hashes);
+    if (!hash) {
+      return false;
+    }
+    if (!this.verifyAttrs(hashes, lookupCert, lookupCA, opts)) {
       return false;
     }
     return this.signer(lookupCert).pubkey.verify(hash, this.signature, "le");
@@ -5041,13 +5280,16 @@ function load(keyinfo, algo) {
 var load_default = load;
 
 // lib/services/tsp.js
-function getStampCb(cert, hashedMessage, query, cb, errorCb) {
+function getStampCb(cert, hashedMessage, hashAlgoName, query, cb, errorCb) {
   var tsp = rfc3161_tsp_default.TimeStampReq.encode(
     {
       version: 1,
       messageImprint: {
         hashAlgorithm: {
-          algorithm: "Gost34311"
+          // A TSA signs the digest it is given, so the request must name the
+          // algorithm that produced hashedMessage.  Kupyna callers cannot rely
+          // on the old hard-coded GOST default.
+          algorithm: hashAlgoName
         },
         hashedMessage
       }
@@ -5072,9 +5314,9 @@ function getStampCb(cert, hashedMessage, query, cb, errorCb) {
     }
   );
 }
-function getStamp(cert, hashedMessage, query) {
+function getStamp(cert, hashedMessage, hashAlgoName, query) {
   return new Promise(
-    (resolve, reject) => getStampCb(cert, hashedMessage, query, resolve, reject)
+    (resolve, reject) => getStampCb(cert, hashedMessage, hashAlgoName, query, resolve, reject)
   );
 }
 
@@ -5161,7 +5403,7 @@ function unpack2(resp) {
     return null;
   }
   rmsg = new Message_default(rmsg.info.slice(8));
-  return certificates = rmsg.info.certificate.map(function(certData) {
+  return rmsg.info.certificate.map(function(certData) {
     return new Certificate_default(certData);
   });
 }
@@ -5175,16 +5417,16 @@ function lookup2(keyids, url, query) {
       if (status !== 200) {
         return reject({ reason: "http", status });
       }
-      let certificates2;
+      let certificates;
       try {
-        certificates2 = unpack2(response);
+        certificates = unpack2(response);
       } catch (e) {
         console.error("e", e);
       }
-      if (!certificates2) {
+      if (!certificates) {
         return reject({ reason: "data" });
       }
-      resolve(certificates2);
+      resolve(certificates);
     });
   });
 }
@@ -5223,6 +5465,16 @@ var Box = class _Box {
     this.certCacheCutoff = CERT_CACHE_CUTOFF_MS;
     this.algo = opts.algo || {};
     this.keys = [];
+    this.defaultHash = opts.defaultHash || "Gost34311";
+    if (!this.algo.hashes && this.algo.hash) {
+      console.warn(
+        "Box: passing a single algo.hash is deprecated. Use algo.hashes = { Gost34311: fn, Dstu4145le: fn, ... }"
+      );
+      this.algo.hashes = {
+        Gost34311: this.algo.hash,
+        Dstu4145le: this.algo.hash
+      };
+    }
     if (opts.keys) {
       this.loadMaterial(opts.keys);
     }
@@ -5235,7 +5487,8 @@ var Box = class _Box {
     return {
       query: this.query,
       lookupCA: this.lookupCA.bind(this),
-      hashFn: this.algo.hash
+      hashFn: this.getHashAlgo(null),
+      hashes: this.algo.hashes
     };
   }
   loadMaterial(info) {
@@ -5255,9 +5508,9 @@ var Box = class _Box {
   async loadCertsCmp(url) {
     const keyids = this.keys.filter((info) => info.priv).map((info) => info.priv.pub().keyid(this.algo));
     const [key0, key1] = keyids;
-    const certificates2 = await lookup2(keyids, url, this.query);
+    const certificates = await lookup2(keyids, url, this.query);
     let numberAdded = 0;
-    for (let cert of certificates2) {
+    for (let cert of certificates) {
       const keyid = cert.extension.subjectKeyIdentifier.toString("hex");
       if (this.keysById[keyid]) {
         numberAdded += 1;
@@ -5401,7 +5654,7 @@ var Box = class _Box {
     }
     const ret = cert.verify(
       { time, usage },
-      { Dstu4145le: this.algo.hash },
+      this.algo.hashes,
       this.lookupCA.bind(this)
     );
     this.verifiedCache[sidHex] = { ret, ctime: Date.now() };
@@ -5469,12 +5722,32 @@ var Box = class _Box {
       this.keysById[keyid] = priv;
     }
   }
+  // Returns a callable hash tagged with the algorithm name it implements.  The
+  // tag travels with the function so downstream code (CertificateRef, Message)
+  // can record the right OID without being told the name a second time.
+  getHashAlgo(name) {
+    const algo = name || this.defaultHash;
+    const impl2 = this.algo.hashes[algo];
+    if (!impl2) {
+      throw new Error("No hash implementation for algorithm " + algo);
+    }
+    const hashFn = (data) => impl2(data);
+    hashFn.algo = algo;
+    return hashFn;
+  }
   async sign(data, role, unusedCert, opts) {
     const key = this.keyFor("sign", role);
-    const dataHash = this.algo.hash(data);
+    const hashAlgo = opts.hash || this.defaultHash;
+    const hashFn = this.getHashAlgo(hashAlgo);
+    const dataHash = hashFn(data);
     let tspB;
     if (useContentTsp(opts.tsp)) {
-      tspB = await getStamp(key.cert, dataHash, this.query);
+      tspB = await getStamp(
+        key.cert,
+        dataHash,
+        hashAlgo,
+        this.query
+      );
     }
     const message = new Message_default({
       type: "signedData",
@@ -5482,19 +5755,24 @@ var Box = class _Box {
       data: opts.detached ? null : data,
       dataHash,
       signer: key.priv,
-      hash: this.algo.hash,
+      hash: hashFn,
       tspB,
       signTime: opts.time
     });
     if (useSignatureTsp(opts.tsp)) {
-      const signHash = this.algo.hash(message.signature);
-      tspB = await getStamp(key.cert, signHash, this.query);
+      const signHash = hashFn(message.signature);
+      tspB = await getStamp(
+        key.cert,
+        signHash,
+        hashAlgo,
+        this.query
+      );
       message.addSignatureToken(tspB);
     }
     if (opts.includeChain) {
       const chain = key.cert.getCompleteChain(this.lookupCA.bind(this));
       message.addCertRefs(
-        chain.map((cert) => CertificateRef_default.fromCert(cert, this.algo.hash))
+        chain.map((cert) => CertificateRef_default.fromCert(cert, hashFn))
       );
       if (opts.includeChain !== "ref") {
         message.addCertValues(chain);
@@ -5656,7 +5934,7 @@ var Box = class _Box {
         }
         try {
           signed = msg.verify(
-            this.algo.hash,
+            this.algo.hashes,
             lookup3,
             this.lookupCA.bind(this),
             opts
